@@ -1,78 +1,6 @@
 {
- "data": "2026-11-28",
+ "data": "2026-11-29",
  "itens": [
-  {
-   "id": "amz-B07YVPPZKQ",
-   "loja": "Amazon",
-   "nome": "Café América em Grãos 1kg Torra Média",
-   "link": "https://www.amazon.com.br/dp/B07YVPPZKQ?tag=lupinhadaari-20",
-   "preco": null,
-   "falta": "foto",
-   "arquivo": "estoque/amazon.csv"
-  },
-  {
-   "id": "amz-B0BSP1XKYL",
-   "loja": "Amazon",
-   "nome": "Mini Grill Oster 2 em 1 1000W",
-   "link": "https://www.amazon.com.br/dp/B0BSP1XKYL?tag=lupinhadaari-20",
-   "preco": null,
-   "falta": "foto",
-   "arquivo": "estoque/amazon.csv"
-  },
-  {
-   "id": "amz-B092XLYV4J",
-   "loja": "Amazon",
-   "nome": "Coffee Mais Café Super Especial Moído Clássico",
-   "link": "https://www.amazon.com.br/dp/B092XLYV4J?tag=lupinhadaari-20",
-   "preco": null,
-   "falta": "foto",
-   "arquivo": "estoque/amazon.csv"
-  },
-  {
-   "id": "amz-B0F4RFKH1S",
-   "loja": "Amazon",
-   "nome": "Selene Legging Academia Poliamida Cintura Alta",
-   "link": "https://www.amazon.com.br/dp/B0F4RFKH1S?tag=lupinhadaari-20",
-   "preco": null,
-   "falta": "foto",
-   "arquivo": "estoque/amazon.csv"
-  },
-  {
-   "id": "amz-B07DNJ2QSP",
-   "loja": "Amazon",
-   "nome": "Baggio Cápsulas Aroma Caramelo (Nespresso)",
-   "link": "https://www.amazon.com.br/dp/B07DNJ2QSP?tag=lupinhadaari-20",
-   "preco": null,
-   "falta": "foto",
-   "arquivo": "estoque/amazon.csv"
-  },
-  {
-   "id": "amz-B09GMT4KLC",
-   "loja": "Amazon",
-   "nome": "Colchonete Impermeável Academia Yoga",
-   "link": "https://www.amazon.com.br/dp/B09GMT4KLC?tag=lupinhadaari-20",
-   "preco": null,
-   "falta": "foto",
-   "arquivo": "estoque/amazon.csv"
-  },
-  {
-   "id": "amz-B08TM18LQB",
-   "loja": "Amazon",
-   "nome": "Café Italle Arábica em Grãos 1kg",
-   "link": "https://www.amazon.com.br/dp/B08TM18LQB?tag=lupinhadaari-20",
-   "preco": null,
-   "falta": "foto",
-   "arquivo": "estoque/amazon.csv"
-  },
-  {
-   "id": "amz-B0GTPWTTGM",
-   "loja": "Amazon",
-   "nome": "Calça Legging Feminina Fitness Romantic Crown",
-   "link": "https://www.amazon.com.br/dp/B0GTPWTTGM?tag=lupinhadaari-20",
-   "preco": null,
-   "falta": "foto",
-   "arquivo": "estoque/amazon.csv"
-  },
   {
    "id": "amz-B08HD2BX52",
    "loja": "Amazon",
@@ -198,24 +126,6 @@
    "preco": 46.5,
    "falta": "foto",
    "arquivo": "curadoria/casa/amazon.csv"
-  },
-  {
-   "id": "ML-capas-almofada-suede",
-   "loja": "Mercado Livre",
-   "nome": "Kit 4 Capas de Almofada Suede Drapeada",
-   "link": "https://meli.la/1tmm4Ud",
-   "preco": 49.9,
-   "falta": "preco_antigo",
-   "arquivo": "curadoria/casa/mercadolivre.csv"
-  },
-  {
-   "id": "MLB81243184",
-   "loja": "Mercado Livre",
-   "nome": "Árvore de Natal Pinheiro Canadense Luxo 2,10 m com 800 galhos e 5 bolas de brinde",
-   "link": "https://meli.la/2fiXxRV",
-   "preco": 227.0,
-   "falta": "preco_antigo",
-   "arquivo": "curadoria/casa/mercadolivre.csv"
   }
  ]
 }
