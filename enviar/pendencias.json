@@ -1,69 +1,6 @@
 {
- "data": "2026-11-29",
+ "data": "2026-11-30",
  "itens": [
-  {
-   "id": "amz-B08HD2BX52",
-   "loja": "Amazon",
-   "nome": "Caminho de Mesa de Natal Boneco Nevado",
-   "link": "https://www.amazon.com.br/dp/B08HD2BX52?tag=lupinhadaari-20",
-   "preco": null,
-   "falta": "foto",
-   "arquivo": "estoque/amazon.csv"
-  },
-  {
-   "id": "amz-B0CMHZ7SK5",
-   "loja": "Amazon",
-   "nome": "Luz de Fada LED 10m Fio de Cobre",
-   "link": "https://www.amazon.com.br/dp/B0CMHZ7SK5?tag=lupinhadaari-20",
-   "preco": null,
-   "falta": "foto",
-   "arquivo": "estoque/amazon.csv"
-  },
-  {
-   "id": "amz-B096JX36K8",
-   "loja": "Amazon",
-   "nome": "Cordão de Luz LED 3m 300 LEDs USB Fio de Cobre",
-   "link": "https://www.amazon.com.br/dp/B096JX36K8?tag=lupinhadaari-20",
-   "preco": null,
-   "falta": "foto",
-   "arquivo": "estoque/amazon.csv"
-  },
-  {
-   "id": "amz-B0GMMKKQDJ",
-   "loja": "Amazon",
-   "nome": "Fone Bluetooth 5.3 Graves Potentes",
-   "link": "https://www.amazon.com.br/dp/B0GMMKKQDJ?tag=lupinhadaari-20",
-   "preco": null,
-   "falta": "foto",
-   "arquivo": "estoque/amazon.csv"
-  },
-  {
-   "id": "amz-B0CCJK29GH",
-   "loja": "Amazon",
-   "nome": "Caminho de Mesa de Natal Vermelho Pinheiro",
-   "link": "https://www.amazon.com.br/dp/B0CCJK29GH?tag=lupinhadaari-20",
-   "preco": null,
-   "falta": "foto",
-   "arquivo": "estoque/amazon.csv"
-  },
-  {
-   "id": "amz-B0GSRB8D19",
-   "loja": "Amazon",
-   "nome": "Fone Bluetooth INAVA 3ª Geração 50h",
-   "link": "https://www.amazon.com.br/dp/B0GSRB8D19?tag=lupinhadaari-20",
-   "preco": null,
-   "falta": "foto",
-   "arquivo": "estoque/amazon.csv"
-  },
-  {
-   "id": "amz-B0FW18PWKW",
-   "loja": "Amazon",
-   "nome": "Balão Inflável 3D Papai Noel 63cm",
-   "link": "https://www.amazon.com.br/dp/B0FW18PWKW?tag=lupinhadaari-20",
-   "preco": null,
-   "falta": "foto",
-   "arquivo": "estoque/amazon.csv"
-  },
   {
    "id": "amz-B0FM9S5J2Q",
    "loja": "Amazon",
@@ -108,15 +45,6 @@
    "preco": 38.69,
    "falta": "foto",
    "arquivo": "curadoria/casa/amazon.csv"
-  },
-  {
-   "id": "B0BJ347WND",
-   "loja": "Amazon",
-   "nome": "La Roche-Posay Anthelios Airlicium+ FPS 80 Protetor Solar Facial",
-   "link": "https://link.amazon/B02vKa9O6",
-   "preco": 60.73,
-   "falta": "foto",
-   "arquivo": "curadoria/beleza/amazon.csv"
   },
   {
    "id": "B0CTFGL2NQ",
