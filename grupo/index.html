@@ -76,6 +76,18 @@
   .fixo.on{transform:none}
   .fixo .cta{max-width:440px;margin:0;font-size:17px;padding:15px 20px}
 </style>
+<!-- Meta Pixel (Lupinha LP) -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','4367295640237253');
+fbq('track','PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=4367295640237253&ev=PageView&noscript=1"></noscript>
+<!-- fim do Meta Pixel -->
 </head>
 <body>
 <main>
@@ -162,6 +174,7 @@
 
   <footer>
     Os links do grupo são de afiliada: você paga o mesmo e eu ganho uma pequena comissão 💜<br>
+    Esta página usa o Pixel da Meta para medir os resultados dos anúncios.<br>
     <a href="../">todos os links da lupinha</a> · <a href="https://www.instagram.com/lupinhadaari/" target="_blank" rel="noopener">@lupinhadaari</a>
   </footer>
 </main>
@@ -180,6 +193,17 @@
     var o=new IntersectionObserver(function(es){es.forEach(function(e){vis[e.target.id]=e.isIntersecting});
       f.classList.toggle("on",!vis.cta1&&!vis.cta2)},{threshold:0});
     b.forEach(function(x){o.observe(x)});
+  })();
+</script>
+<script>
+  // Meta Pixel: registra o clique em "Entrar no grupo" como Lead, com o nicho do anúncio (utm_content)
+  (function(){
+    var q=new URLSearchParams(location.search),nicho=q.get("utm_content")||"organico",fonte=q.get("utm_source")||"direto";
+    document.querySelectorAll('a.cta[href*="chat.whatsapp.com"]').forEach(function(a){
+      a.addEventListener("click",function(){
+        if(window.fbq)fbq("track","Lead",{content_name:"grupo_whatsapp",content_category:nicho,source:fonte});
+      });
+    });
   })();
 </script>
 </body>
