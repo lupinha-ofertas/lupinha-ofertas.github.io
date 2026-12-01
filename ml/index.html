@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Conectar Mercado Livre · Lupinha</title>
+<style>
+  body{margin:0;background:#FAF6EE;color:#3A2E3E;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}
+  .card{background:#fff;border-radius:22px;padding:26px 22px;max-width:440px;width:100%;box-shadow:0 8px 0 #D8C8E9;text-align:center}
+  h1{color:#C8435A;font-size:24px;margin:0 0 8px}
+  p{font-size:15px;line-height:1.5;margin:8px 0}
+  code{display:block;background:#F6F0F8;border-radius:12px;padding:14px;font-size:16px;word-break:break-all;margin:14px 0;user-select:all}
+  button{background:#C8435A;color:#fff;border:0;border-radius:16px;padding:14px 22px;font-size:16px;font-weight:700;box-shadow:0 5px 0 #A9354A;cursor:pointer}
+  .ok{color:#2E7D5B;font-weight:700;min-height:22px}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Conectar Mercado Livre</h1>
+  <div id="com">
+    <p>Pronto! Copie o código abaixo e mande pra Claude (ou cole em <b>Actions › Conectar Mercado Livre › Run workflow</b>).</p>
+    <code id="cod"></code>
+    <button id="copiar">Copiar código</button>
+    <p class="ok" id="msg"></p>
+    <p style="font-size:13px;color:#7a6f7e">O código vale só alguns minutos e serve uma vez.</p>
+  </div>
+  <div id="sem" hidden>
+    <p>Esta página recebe o código de autorização do Mercado Livre para o robô de ofertas da Lupinha comparar preços.</p>
+    <p>Nenhum código encontrado no endereço. Autorize o app de novo pelo link que a Claude te passou.</p>
+  </div>
+</div>
+<script>
+  var c = new URLSearchParams(location.search).get("code");
+  if (c) {
+    document.getElementById("cod").textContent = c;
+    document.getElementById("copiar").onclick = function () {
+      (navigator.clipboard ? navigator.clipboard.writeText(c) : Promise.reject()).then(function () {
+        document.getElementById("msg").textContent = "Copiado ✓";
+      }, function () { document.getElementById("msg").textContent = "Selecione o código e copie"; });
+    };
+  } else { document.getElementById("com").hidden = true; document.getElementById("sem").hidden = false; }
+</script>
+</body>
+</html>
