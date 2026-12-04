@@ -52,6 +52,7 @@ jobs:
         run: |
           python stories/gerar_pagina.py
           python stories/gerar_posts.py --ramo-midia ${{ steps.trava.outputs.ramo }}
+          python stories/gerar_hoje.py
           python -c "import json,sys; json.dump({'data': sys.argv[1], 'numeracao': json.load(open('stories/saida/numeracao.json'))}, open('achados/dia.json','w'))" "${{ steps.trava.outputs.hoje }}"
       - name: Montar o .zip do dia
         if: steps.trava.outputs.pronto != 'sim'
@@ -83,13 +84,14 @@ jobs:
             posts-do-dia.zip
             posts/index.html
             achados/index.html
+            hoje/index.html
           retention-days: 30
       - name: Publicar as páginas e travar o dia (só na main)
         if: steps.trava.outputs.pronto != 'sim' && github.ref == 'refs/heads/main'
         run: |
           git config user.name "lupinha-robo-stories"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add achados/index.html achados/ontem/index.html achados/dia.json posts/index.html
+          git add achados/index.html achados/ontem/index.html achados/dia.json posts/index.html hoje/index.html
           git diff --cached --quiet && exit 0
           git commit -m "Achados e posts do dia ${{ steps.trava.outputs.hoje }}"
           git pull --rebase origin main && git push origin HEAD:main

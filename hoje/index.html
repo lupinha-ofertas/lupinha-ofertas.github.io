@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Hoje · Lupinha da Ari</title>
+<style>
+:root{--coral:#C8435A;--coral-dark:#A9354A;--cream:#FDF3EA;--ink:#4A1F2A}
+*{box-sizing:border-box;margin:0}
+body{background:var(--coral);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding:24px 16px 48px}
+main{max-width:640px;margin:0 auto} header{color:var(--cream);text-align:center} h1{font-size:28px;font-weight:800}
+header p{opacity:.92;margin-top:6px} .card{background:var(--cream);border-radius:18px;padding:16px;margin-top:18px;box-shadow:0 5px 0 var(--coral-dark)}
+h2{font-size:18px;margin-bottom:10px} ul{list-style:none;padding:0} li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f0d9d0}
+li:last-child{border:0} label{display:flex;gap:10px;flex:1;align-items:flex-start;cursor:pointer} input{width:22px;height:22px;margin-top:2px;accent-color:var(--coral)}
+.hora{font-weight:800;min-width:86px;font-size:14px} .o{font-size:14px;line-height:1.4} .det{font-size:13px;color:#7a5560;margin-top:4px}
+.ir{background:var(--coral);color:var(--cream);text-decoration:none;font-weight:800;padding:8px 14px;border-radius:10px}
+li:has(input:checked) .o{opacity:.45;text-decoration:line-through} ol{padding-left:22px;font-size:14px;line-height:1.5}
+ol li{display:list-item;font-weight:600} ol small{font-weight:400;color:#7a5560}
+.priv a{color:var(--coral);font-weight:700}
+</style></head><body><main>
+<header><h1>☀️ Hoje, sexta 04/12</h1><p>O que postar, onde e a que horas. Marque conforme for fazendo.</p></header>
+<section class="card"><h2>✅ Checklist do dia</h2><ul><li><label><input type="checkbox"><span class="hora">08h às 22h</span><span class="o"><b>📲 Stories</b><br>Todos os stories do pacote, na ordem: o nº 1 é o mais importante.<p class="det">14 produtos no pacote de hoje.</p></span></label><a class="ir" href="/posts/">Abrir</a></li><li><label><input type="checkbox"><span class="hora">9h · 14h · 20h</span><span class="o"><b>💬 Grupo do WhatsApp</b><br>As mensagens de cada horário, prontas para copiar.<p class="det">☀️ Manhã · 9h: 2 mensagens</p><p class="det">🌤️ Tarde · 14h: 2 mensagens</p><p class="det">🌙 Noite · 20h: 2 mensagens</p><p class="det">Extra (só stories): 8 mensagens</p></span></label><a class="ir" href="/enviar/">Abrir</a></li><li><label><input type="checkbox"><span class="hora">19h</span><span class="o"><b>🎬 Reel gravado por você</b><br>Achadinhos até R$ 30 ou um favorito da semana.</span></label></li></ul></section>
+<section class="card"><h2>⭐ Prioridade de hoje</h2><p class="det">Se só der tempo para poucos, comece por estes:</p><ol><li>Kit Saco de Lixo Perfumado Lavanda 10L Anti Odor Banheiro Pia Cozinha Lixeira 40 <small>(Shopee)</small></li><li>Kit Shampoo e Condicionador Hidra Óleo de Coco Salon Line 300ml <small>(Shopee)</small></li><li>Colmeia Organizadora &quot; PP - P - M - G &quot; - PROMOÇÃO / Organizador de Guarda Roupa <small>(Shopee)</small></li></ol></section>
+<section class="card priv"><h2>🔒 Só para você</h2><p class="det">Abrem com o seu login do GitHub (não aparecem para mais ninguém).</p>
+<p style="margin-top:8px"><a href="https://github.com/lupinha-ofertas/robo-ofertas/blob/main/saida/ranking_hoje.md">💰 Ranking de comissões de hoje</a></p>
+<p style="margin-top:6px"><a href="https://github.com/lupinha-ofertas/robo-ofertas/blob/main/saida/relatorio_hoje.md">📋 Relatório: o que entrou, o que foi barrado e o que falhou</a></p></section>
+<script>
+const k='hoje-'+"2026-12-04";const s=JSON.parse(localStorage.getItem(k)||'[]');
+document.querySelectorAll('input').forEach((c,i)=>{c.checked=!!s[i];c.onchange=()=>{s[i]=c.checked;localStorage.setItem(k,JSON.stringify(s));};});
+</script>
+</main></body></html>
