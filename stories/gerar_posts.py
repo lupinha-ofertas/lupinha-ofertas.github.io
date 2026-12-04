@@ -42,10 +42,11 @@ def montar(stories: list[dict], feed: list[dict], base: str) -> str:
             botoes += f'<button class="copiar frase" data-txt="{e(frase)}">✍️ Copiar frase do story</button>'
         if link:
             botoes += f'<button class="copiar" data-txt="{e(link)}">🔗 Copiar link</button>'
-        botoes += f'<button class="copiar" data-txt="{e(texto)}">📝 {rotulo_texto}</button>'
+        if texto:
+            botoes += f'<button class="copiar" data-txt="{e(texto)}">📝 {rotulo_texto}</button>'
         if wpp:
             botoes += f'<button class="copiar wpp" data-txt="{e(wpp)}">💬 Copiar mensagem do WhatsApp</button>'
-        prev = f'<pre>{e(texto)}</pre>' if not link else f'<p class="adesivo">Adesivo: <b>{e(texto)}</b></p>'
+        prev = (f'<pre>{e(texto)}</pre>' if texto else "") if not link else f'<p class="adesivo">Adesivo: <b>{e(texto)}</b></p>'
         if frase:
             prev = f'<p class="frase-txt">“{e(frase)}”</p>' + prev
         foto = (f'<img src="{e(img)}" alt="" loading="lazy">' if img else
@@ -117,16 +118,16 @@ def montar(stories: list[dict], feed: list[dict], base: str) -> str:
 <main>
   <header>
     <h1>📲 Posts de {hoje}</h1>
-    <p>{len(stories)} stories, {len(feed)} posts no feed e {len(reserva)} ofertas na reserva. Os números são os mesmos da página Achados do dia.<br>
+    <p>{len(stories)} stories, {f"carrossel de {len(feed)} slides (poste todos juntos, na ordem)" if feed else "sem carrossel hoje (só terça e sábado)"} e {len(reserva)} ofertas na reserva. Os números são os mesmos da página Achados do dia.<br>
     Story: <b>Baixar imagem</b> → sobe no Business Suite → adesivo de link → <b>Copiar link</b> e <b>Copiar texto</b>.</p>
   </header>
   <div class="secao"><h3>📸 Stories (com adesivo de link)</h3><button class="todas" data-grupo="s">⬇️ Baixar todos os stories</button></div>
   <section class="grade">
 {st or '<p style="color:var(--cream)">Nenhum story hoje.</p>'}
   </section>
-  <div class="secao"><h3>🖼️ Feed (legenda pronta, link na bio)</h3><button class="todas" data-grupo="f">⬇️ Baixar os {len(feed)} do feed</button></div>
+  <div class="secao"><h3>🖼️ Carrossel do feed (terça e sábado · legenda no 1º slide)</h3><button class="todas" data-grupo="f">⬇️ Baixar os {len(feed)} slides</button></div>
   <section class="grade">
-{fd or '<p style="color:var(--cream)">Nenhum post de feed hoje.</p>'}
+{fd or '<p style="color:var(--cream)">Hoje não tem carrossel: ele sai na terça (lista completa) e no sábado (comparação).</p>'}
   </section>
   <div class="secao"><h3>🗂️ Reserva: {len(reserva)} produtos para variar</h3><button class="todas" data-grupo="r">⬇️ Baixar as artes da reserva</button></div>
   <p class="nota">{lojas_r}. Não estão entre os do dia. Cada um tem a frase do story pronta e o nº bate com a página Achados do dia.</p>

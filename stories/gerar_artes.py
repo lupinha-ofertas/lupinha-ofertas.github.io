@@ -1,4 +1,4 @@
-"""Gera o pacote do dia: arte de story de cada achado com foto + os 5 posts do feed.
+"""Gera o pacote do dia: arte de story de cada achado com foto + o carrossel do feed (terça e sábado).
 
 Uso:
   python stories/gerar_artes.py                 # pacote do dia
@@ -7,12 +7,12 @@ Uso:
 
 Saída em stories/saida/:
   artes/NN-story-*.png   1080x1920, com a faixa para o adesivo de link (posta na mão)
-  feed/NN-feed-*.jpg     1080x1350, "Link na bio · Achados do dia · nº X"
+  feed/F00-capa.png...   carrossel 1080x1350 estilo feed-clean (só terça e sábado; stories/carrossel.py)
   agendar-stories.csv    nº, produto, loja, link, tipo (lista/extra/reserva), horário sugerido (8h-22h),
                          arquivo, a mensagem pronta do WhatsApp e uma frase curta de story
                          (reserva sem foto entra sem arquivo: só link e frase)
-  agendar-feed.csv       nº, produto, loja, horário, arquivo, legenda pronta
-  feed.json              o mesmo do feed, para o robô que posta sozinho
+  agendar-feed.csv       slides do carrossel (a legenda vai na linha da capa)
+  feed.json              o mesmo carrossel (o robô que postava o feed sozinho está desligado)
 Produto sem foto (nem reserva, nem do robô, nem pelo link) fica de fora e vai para o resumo.
 """
 import argparse
@@ -31,13 +31,13 @@ PASTA = Path(__file__).resolve().parent
 sys.path.insert(0, str(PASTA))
 from lista import ler_produtos  # noqa: E402
 from fotos import achar_foto, foto_reserva  # noqa: E402
+from carrossel import gerar as gerar_carrossel  # noqa: E402
 
 SAIDA = PASTA / "saida" / "artes"
 SAIDA_FEED = PASTA / "saida" / "feed"
 CSV_FEED = PASTA / "saida" / "agendar-feed.csv"
 FEED_JSON = PASTA / "saida" / "feed.json"  # lido pelo robô que posta o feed
-POSTS_FEED = 5  # posts do feed por dia
-HORARIOS_FEED = ["09:07", "12:17", "15:07", "17:57", "20:07"]  # mesmos do robo-ofertas/postar-feed.yml
+# Feed: carrossel 2x por semana (stories/carrossel.py), no lugar dos 5 posts por dia (decisão da Ari, 04/12).
 MIDIA = "https://raw.githubusercontent.com/lupinha-ofertas/lupinha-ofertas.github.io/{ramo}/"
 CSV = PASTA / "saida" / "agendar-stories.csv"
 NUMERACAO = PASTA / "saida" / "numeracao.json"  # nº da lista -> nº do achado (a página usa)
@@ -149,45 +149,12 @@ def montar_html(p: dict, foto: Path | None, selo: bool = True, bio: bool = False
 </div></body></html>'''
 
 
-def _ordem(produtos: list[dict]) -> list[dict]:
-    """Maior desconto primeiro; empate (ou sem desconto) segue a ordem da lista."""
-    return sorted(produtos, key=lambda p: (-int(p["desconto"] or 0), p["numero"]))
-
-
-def escolher_feed(com_foto: list[dict], quantos: int = POSTS_FEED, por_loja: int = 2) -> list[dict]:
-    """Os melhores para o feed: maior desconto, máx. 2 por loja (se faltar, libera)."""
-    escolhidos, conta = [], {}
-    for limite in (por_loja, quantos):
-        for p in _ordem(com_foto):
-            if len(escolhidos) == quantos:
-                break
-            if p in escolhidos or conta.get(p["loja"], 0) >= limite:
-                continue
-            escolhidos.append(p)
-            conta[p["loja"]] = conta.get(p["loja"], 0) + 1
-    return sorted(escolhidos, key=lambda p: p["numero"])
-
-
 def horarios_stories(n: int, inicio: int = 8 * 60, fim: int = 22 * 60) -> list[str]:
     """n horários espalhados entre 8h e 22h."""
     if n <= 1:
         return ["09:00"] * n
     passo = (fim - inicio) / (n - 1)
     return [f"{int(inicio + i * passo) // 60:02d}:{int(inicio + i * passo) % 60:02d}" for i in range(n)]
-
-
-def legenda_feed(p: dict) -> str:
-    if p["loja"] == "Amazon":
-        preco = "💰 Confere o preço no link (muda rápido!)"
-    else:
-        preco = f"💰 R$ {p['preco']}"
-        if p["preco_antigo"]:
-            preco = f"💰 De R$ {p['preco_antigo']} por R$ {p['preco']}" + (f" ({p['desconto']}% OFF)" if p["desconto"] else "")
-    loja = {"Mercado Livre": "mercadolivre"}.get(p["loja"], p["loja"].lower())
-    return (f"🔍 {p['nome']}\n\n{preco}\n" + (f"🎟️ Cupom: {p['cupom']}\n" if p["cupom"] else "") +
-            f"\n👉 Link na bio → Achados do dia → nº {p['numero']}\n\n"
-            f"Preço e estoque podem mudar a qualquer momento.\n#publi · link de afiliado\n"
-            f"#achadinhos #achadinhos{loja} #lupinhadaari")
 
 
 def frase_story(p: dict) -> str:
@@ -254,7 +221,6 @@ def main():
             com_foto.append({**p, "_foto": foto})
         else:
             faltando.append((p, origem))
-    feed = escolher_feed([p for p in com_foto if p.get("tipo") != "reserva"])
 
     from playwright.sync_api import sync_playwright
     SAIDA.mkdir(parents=True, exist_ok=True)
@@ -280,17 +246,17 @@ def main():
                 stories.append({"data": hoje, "numero": p["numero"], "produto": p["nome"], "loja": p["loja"],
                                 "link_afiliada": p["link"], "tipo": "reserva", "horario_sugerido": "reserva",
                                 "arquivo": "", "mensagem_whatsapp": p.get("msg", ""), "frase": frase_story(p)})
-        pag.set_viewport_size({"width": 1080, "height": 1350})
-        for i, p in enumerate(feed):
-            pag.set_content(montar_html(p, p["_foto"], selo=not args.sem_numero, feed=True), wait_until="networkidle", timeout=30000)
-            arq = SAIDA_FEED / f"{p['numero']:02d}-feed-{p['slug'][:40]}.jpg"
-            pag.screenshot(path=str(arq), type="jpeg", quality=92, clip={"x": 0, "y": 0, "width": 1080, "height": 1350})
-            leg = legenda_feed(p)
-            feed_linhas.append({"data": hoje, "numero": p["numero"], "produto": p["nome"], "loja": p["loja"],
-                                "horario": HORARIOS_FEED[i] if i < len(HORARIOS_FEED) else "", "arquivo": arq.name, "legenda": leg})
-            feed_posts.append({"numero": p["numero"], "imagem": MIDIA.format(ramo=args.ramo_midia) + f"feed/{arq.name}",
-                               "legenda": leg, "horario": feed_linhas[-1]["horario"]})
         nav.close()
+    for velho in SAIDA_FEED.glob("*"):
+        velho.unlink()
+    carrossel = gerar_carrossel(com_foto, hoje_dt.date(), SAIDA_FEED)
+    if carrossel:
+        arquivos, leg, hora = carrossel
+        for k, arq in enumerate(arquivos):
+            feed_linhas.append({"data": hoje, "numero": k + 1, "produto": "capa" if k == 0 else ("final" if k == len(arquivos) - 1 else f"slide {k}"),
+                                "loja": "", "horario": hora, "arquivo": arq.name, "legenda": leg if k == 0 else ""})
+        feed_posts.append({"tipo": "carrossel", "imagens": [MIDIA.format(ramo=args.ramo_midia) + f"feed/{a.name}" for a in arquivos],
+                           "legenda": leg, "horario": hora})
     _csv(CSV, ["data", "numero", "produto", "loja", "link_afiliada", "tipo", "horario_sugerido", "arquivo", "mensagem_whatsapp", "frase"], stories)
     _csv(CSV_FEED, ["data", "numero", "produto", "loja", "horario", "arquivo", "legenda"], feed_linhas)
     FEED_JSON.write_text(json.dumps({"data": hoje_dt.date().isoformat(), "posts": feed_posts}, ensure_ascii=False, indent=1), encoding="utf-8")
