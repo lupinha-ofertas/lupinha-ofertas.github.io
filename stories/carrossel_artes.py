@@ -1,5 +1,5 @@
 """Artes do carrossel do FEED (1080x1350): capa, 1 slide por produto e slide final "QUER O LINK?".
-Estilos: "clean" (feed-clean, o aprovado pela Ari) e "xadrez" (lilás). Usado por stories/carrossel.py.
+Estilos "clean" (o das capinhas da Ari: capa com foto, slides off-white, final QUER O LINK?) e "xadrez" (lilás).
 Veio da branch rotina-diaria do robo-ofertas (rotina/feed_artes.py), sem mudar o desenho.
 """
 import math, os
@@ -241,7 +241,11 @@ def gerar(itens, fotos, out, tema="Achados do dia", kw="EU QUERO", limite=18, es
 
 def final(hero, out, kw, n):
     """foto escurecida + QUER O LINK? COMENTA "KW" (igual à referência)"""
-    im = Image.new("RGB", (W, H), (58, 46, 62))
+    if hero is not None:
+        im = Image.blend(ImageOps.fit(hero.convert("RGB"), (W, H)).filter(ImageFilter.GaussianBlur(10)),
+                         Image.new("RGB", (W, H), (58, 46, 62)), 0.62)
+    else:
+        im = Image.new("RGB", (W, H), (58, 46, 62))
     d = ImageDraw.Draw(im)
     for x, y, r, c, rot in ((130, 300, 32, (190, 210, 240), 0), (960, 320, 36, (250, 226, 150), 10), (110, 640, 30, (240, 190, 215), -8),
                             (980, 640, 28, (255, 255, 255), 6), (170, 900, 28, (250, 226, 150), 4), (920, 900, 26, MENTA, -10)):
@@ -291,23 +295,30 @@ def brilhos(d, pts, cor=(255, 255, 255)):
 
 
 def clean(pares, hero, out, tema, n, forte):
-    # capa: fundo liso, título em serifa e colagem só com as fotos mais limpas (sem foto cheia de escrita)
-    im = Image.new("RGB", (W, H), OFF); d = ImageDraw.Draw(im)
-    tam = 112; f = fonte("Lora-Italic-Bold", tam)
-    while len(quebra(d, tema, f, 940, 9)) > 2 and tam > 72:
-        tam -= 8; f = fonte("Lora-Italic-Bold", tam)
-    y = 90
-    for l in quebra(d, tema, f, 940, 2):
-        centro(d, y, l, f, TINTA); y += int(tam * 1.05)
-    colagem(im, limpas([f for _, f in pares], 3), W // 2, y + 400, 600, 370, 270)
-    d = ImageDraw.Draw(im)
+    # capa: foto cheia escurecida, título em itálico + loja em maiúsculas, pílula rosa (igual à capa das capinhas)
+    im = foto_cheia(hero, W, H, 0.45); d = ImageDraw.Draw(im)
+    linha1, _, loja = tema.partition("|")
+    tam = 130; f = fonte("Lora-Italic-Regular", tam)
+    while len(quebra(d, linha1, f, 960, 9)) > 2 and tam > 80:
+        tam -= 10; f = fonte("Lora-Italic-Regular", tam)
+    linhas = quebra(d, linha1, f, 960, 2)
+    y = 760 - int(tam * 1.05) * len(linhas) - (int(tam * 1.05) if loja else 0)
+    for l in linhas:
+        centro(d, y, l, f, (255, 255, 255)); y += int(tam * 1.05)
+    if loja:  # "na SHOPEE": "na" em itálico, loja em maiúsculas
+        fi, fr = f, fonte("Lora-Regular", tam)
+        a1, a2 = loja.split(" ", 1) if " " in loja else ("", loja)
+        w1, w2 = d.textlength(a1 + " ", font=fi), d.textlength(a2.upper(), font=fr)
+        x = (W - w1 - w2) / 2
+        d.text((x, y), a1 + " ", font=fi, fill=(255, 255, 255)); d.text((x + w1, y), a2.upper(), font=fr, fill=(255, 255, 255))
+        y += int(tam * 1.05)
     menor = min((i["por"] for i, _ in pares if i.get("por")), default=0)
     offs = [i["off"] for i, _ in pares if forte(i)]
     sub = f"{len(pares)} achados " + (f"até {max(offs)}% OFF" if offs else (f"a partir de {reais(menor)}" if menor else ""))
-    yp = pilula(d, H - 250, sub.strip(), fonte("Medium", 40), (247, 200, 222), TINTA, 40, 16)
-    centro(d, yp + 22, "arrasta pro lado  »", fonte("Medium", 34), CINZA)
-    brilhos(d, ((110, 330, 30), (160, 390, 16), (960, H - 330, 28), (910, H - 280, 14)), ROSA)
-    rodape(d, 1, n, CINZA)
+    yp = pilula(d, y + 20, sub.strip(), fonte("Regular", 42), (247, 200, 222), TINTA, 40, 14)
+    centro(d, yp + 34, "arrasta pro lado  »", fonte("Medium", 36), (255, 255, 255))
+    brilhos(d, ((150, 260, 34), (210, 330, 16), (930, 1020, 30), (870, 1080, 16)))
+    rodape(d, 1, n, (255, 255, 255))
     im.save(os.path.join(out, "F00-capa.png"))
 
     # produtos: fundo liso, foto grande, nome em serifa, preço rosa
