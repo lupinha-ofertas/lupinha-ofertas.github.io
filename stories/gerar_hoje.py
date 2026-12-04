@@ -6,6 +6,7 @@ repositório privado robo-ofertas (links no fim da página, abrem só com o logi
 Rotina: ROTINA abaixo (PROPOSTA, a partir do plano do Instagram; a Ari pode mudar).
 Uso:  python stories/gerar_hoje.py
 """
+import csv
 import html
 import json
 from datetime import datetime
@@ -16,6 +17,7 @@ PASTA = Path(__file__).resolve().parent
 RAIZ = PASTA.parent
 DESTINO = RAIZ / "hoje" / "index.html"
 DADOS = RAIZ / "enviar" / "dados.json"
+MIDIA = "https://raw.githubusercontent.com/lupinha-ofertas/lupinha-ofertas.github.io/{ramo}/"
 PRIVADO = "https://github.com/lupinha-ofertas/robo-ofertas/blob/main/saida/"
 
 DIAS = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"]
@@ -23,6 +25,8 @@ DIAS = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"]
 TODO_DIA = [
     ("08h às 22h", "📲 Stories", "Todos os stories do pacote, na ordem: o nº 1 é o mais importante.", "/posts/"),
     ("9h · 14h · 20h", "💬 Grupo do WhatsApp", "As mensagens de cada horário, prontas para copiar.", "/enviar/"),
+    ("ao longo do dia", "🟢 Status do WhatsApp", "Arte + texto prontos, mais abaixo nesta página.", "#status"),
+    ("quando der", "🛍️ Shopee Vídeo", "Gancho, roteiro e legenda prontos, mais abaixo nesta página.", "#video"),
 ]
 POR_DIA = {
     0: [("19h", "🎬 Reel gravado por você", "Mostre um achado que você tem em casa (Trial Reels primeiro, se quiser testar).", None),
@@ -38,14 +42,44 @@ def tarefas(dia):
     return TODO_DIA + POR_DIA.get(dia.weekday(), [])
 
 
-def montar(dia, produtos):
+def secao_status(status, artes):
+    e = html.escape
+    cards = []
+    for k, st in enumerate(status, 1):
+        img = artes.get(str(st.get("numero")))
+        foto = f'<img src="{e(img)}" alt="" loading="lazy">' if img else ""
+        baixar = f'<a class="ir" href="{e(img)}" download>⬇️ Arte</a>' if img else ""
+        cards.append(f'<div class="item">{foto}<div><b>Status {k}</b> · achado nº {st.get("numero") or "?"}'
+                     f'<pre>{e(st["texto"])}</pre><div class="acoes">{baixar}'
+                     f'<button class="copiar" data-txt="{e(st["texto"])}">📝 Copiar texto</button></div></div></div>')
+    return (f'<section class="card" id="status"><h2>🟢 Status do WhatsApp ({len(status)})</h2>'
+            f'<p class="det">Poste a arte e cole o texto (o link fica clicável no status).</p>{"".join(cards)}</section>') if cards else ""
+
+
+def secao_video(videos):
+    e = html.escape
+    cards = []
+    for v in videos:
+        cenas = "".join(f"<li>{e(c)}</li>" for c in v["roteiro"])
+        extra = ' <span class="tag">comissão extra</span>' if v.get("comissao_extra") else ""
+        cards.append(f'<div class="video"><b>nº {v.get("numero") or "?"} · {e(v["nome"][:60])}</b>{extra}'
+                     f'<p class="det">Gancho (3 s): <b>{e(v["gancho"])}</b></p><ol>{cenas}</ol>'
+                     f'<pre>{e(v["legenda"])}</pre><div class="acoes">'
+                     f'<button class="copiar" data-txt="{e(v["legenda"])}">📝 Copiar legenda</button>'
+                     f'<button class="copiar" data-txt="{e(v["link"])}">🔗 Copiar link</button></div></div>')
+    return (f'<section class="card" id="video"><h2>🛍️ Shopee Vídeo ({len(videos)})</h2>'
+            f'<p class="det">Vídeo de 15 a 30 s. Marque o produto no app da Shopee; a legenda já tem as hashtags.</p>'
+            f'{"".join(cards)}</section>') if cards else ""
+
+
+def montar(dia, produtos, status=(), videos=(), artes=None):
     e = html.escape
     por_horario = {}
     for p in produtos:
         por_horario.setdefault(p.get("horario") or "Extras", []).append(p)
     itens = []
     for hora, oque, como, link in tarefas(dia):
-        botao = f'<a class="ir" href="{link}">Abrir</a>' if link else ""
+        botao = f'<a class="ir" href="{link}">{"Ver" if link.startswith("#") else "Abrir"}</a>' if link else ""
         extra = ""
         if link == "/posts/" and oque.startswith("📲"):
             extra = f'<p class="det">{len(produtos)} produtos no pacote de hoje.</p>'
@@ -70,26 +104,45 @@ li:last-child{{border:0}} label{{display:flex;gap:10px;flex:1;align-items:flex-s
 li:has(input:checked) .o{{opacity:.45;text-decoration:line-through}} ol{{padding-left:22px;font-size:14px;line-height:1.5}}
 ol li{{display:list-item;font-weight:600}} ol small{{font-weight:400;color:#7a5560}}
 .priv a{{color:var(--coral);font-weight:700}}
+.item{{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #f0d9d0}} .item img{{width:96px;border-radius:10px;align-self:flex-start}}
+pre{{white-space:pre-wrap;font-family:inherit;font-size:13px;background:#fff;border-radius:10px;padding:10px;margin:8px 0}}
+.acoes{{display:flex;gap:8px;flex-wrap:wrap}} .copiar{{background:var(--ink);color:var(--cream);border:0;font-weight:700;padding:8px 12px;border-radius:10px;cursor:pointer}}
+.video{{padding:12px 0;border-bottom:1px solid #f0d9d0}} .video ol{{font-weight:400;margin:6px 0}} .video ol li{{font-weight:400;font-size:13px}}
+.tag{{background:#FCE3E7;color:var(--coral);font-weight:700;padding:2px 8px;border-radius:99px;font-size:12px}}
 </style></head><body><main>
 <header><h1>☀️ Hoje, {DIAS[dia.weekday()]} {dia:%d/%m}</h1><p>O que postar, onde e a que horas. Marque conforme for fazendo.</p></header>
 <section class="card"><h2>✅ Checklist do dia</h2><ul>{"".join(itens)}</ul></section>
 <section class="card"><h2>⭐ Prioridade de hoje</h2><p class="det">Se só der tempo para poucos, comece por estes:</p><ol>{top}</ol></section>
+{secao_status(status, artes or {})}
+{secao_video(videos)}
 <section class="card priv"><h2>🔒 Só para você</h2><p class="det">Abrem com o seu login do GitHub (não aparecem para mais ninguém).</p>
 <p style="margin-top:8px"><a href="{PRIVADO}ranking_hoje.md">💰 Ranking de comissões de hoje</a></p>
 <p style="margin-top:6px"><a href="{PRIVADO}relatorio_hoje.md">📋 Relatório: o que entrou, o que foi barrado e o que falhou</a></p></section>
 <script>
 const k='hoje-'+{json.dumps(dia.isoformat())};const s=JSON.parse(localStorage.getItem(k)||'[]');
+document.querySelectorAll('.copiar').forEach(b=>b.onclick=()=>{{navigator.clipboard.writeText(b.dataset.txt).then(()=>{{const t=b.textContent;b.textContent='Copiado!';setTimeout(()=>b.textContent=t,1500);}});}});
 document.querySelectorAll('input').forEach((c,i)=>{{c.checked=!!s[i];c.onchange=()=>{{s[i]=c.checked;localStorage.setItem(k,JSON.stringify(s));}};}});
 </script>
 </main></body></html>
 """
 
 
+def artes_do_dia(ramo="midia"):
+    """nº do achado → endereço da arte do story publicada no branch midia (agendar-stories.csv)."""
+    caminho = PASTA / "saida" / "agendar-stories.csv"
+    if not caminho.exists():
+        return {}
+    with caminho.open(encoding="utf-8-sig", newline="") as f:
+        return {l["numero"]: MIDIA.format(ramo=ramo) + "stories/" + l["arquivo"]
+                for l in csv.DictReader(f, delimiter=";") if l.get("arquivo")}
+
+
 def main():
     dados = json.loads(DADOS.read_text(encoding="utf-8")) if DADOS.exists() else {}
     dia = datetime.now(ZoneInfo("America/Sao_Paulo")).date()
     DESTINO.parent.mkdir(parents=True, exist_ok=True)
-    DESTINO.write_text(montar(dia, dados.get("produtos") or []), encoding="utf-8")
+    DESTINO.write_text(montar(dia, dados.get("produtos") or [], dados.get("status") or [], dados.get("shopee_video") or [],
+                              artes_do_dia()), encoding="utf-8")
     print(f"Página Hoje: {DESTINO}")
 
 
