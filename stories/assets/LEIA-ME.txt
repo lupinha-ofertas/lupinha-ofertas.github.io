@@ -1,2 +1,4 @@
 logo.png: logo horizontal oficial (fundo transparente), usado no topo das artes.
 Se for trocar, mantenha a proporção (~5:1).
+fontes/Inter-*.otf: fonte Inter (licença SIL OFL), usada nos stories (stories/story_artes.py).
+maozinha.png: emoji 👇 (Noto Color Emoji, licença OFL) do "COMPRE PELO LINK".

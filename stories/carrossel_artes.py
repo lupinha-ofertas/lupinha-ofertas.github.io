@@ -1,5 +1,5 @@
 """Artes do carrossel do FEED (1080x1350): capa, 1 slide por produto e slide final "QUER O LINK?".
-Estilos: "clean" (feed-clean, o aprovado pela Ari) e "xadrez" (lilás). Usado por stories/carrossel.py.
+Estilos antigos "clean" e "xadrez" (o feed agora usa stories/feed_ari.py, o modelo da Ari). Daqui só se usa sujeira().
 Veio da branch rotina-diaria do robo-ofertas (rotina/feed_artes.py), sem mudar o desenho.
 """
 import math, os
