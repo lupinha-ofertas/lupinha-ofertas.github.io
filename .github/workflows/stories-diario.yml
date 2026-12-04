@@ -1,5 +1,5 @@
 name: Stories e Achados do dia
-# Pacote do dia: arte de story de cada achado (com link), 5 posts do feed, planilhas,
+# Pacote do dia: arte de story de cada achado (com link), carrossel do feed (ter e sáb), planilhas,
 # página "Posts do dia" (/posts/) e página "Achados do dia" (/achados/).
 # Imagens e o .zip ficam públicos no branch "midia" (só o dia de hoje; é refeito todo dia).
 # Roda sozinho quando o robô publica a lista do dia (enviar/ na main), por volta das 5h-7h.
@@ -42,7 +42,7 @@ jobs:
       - if: steps.trava.outputs.pronto != 'sim'
         # Se o espelho do Ubuntu falhar (já aconteceu em 19/11), instala só o navegador: o runner já tem as libs do Chrome.
         run: |
-          pip install playwright
+          pip install playwright pillow
           python -m playwright install --with-deps chromium || python -m playwright install chromium
       - name: Artes (stories + feed) e planilhas
         if: steps.trava.outputs.pronto != 'sim'
@@ -60,7 +60,7 @@ jobs:
           d=stories/saida
           mkdir -p pacote/stories pacote/feed
           cp $d/artes/*.png pacote/stories/ 2>/dev/null || true
-          cp $d/feed/*.jpg pacote/feed/ 2>/dev/null || true
+          cp $d/feed/*.png pacote/feed/ 2>/dev/null || true
           cp $d/agendar-stories.csv pacote/stories.csv
           cp $d/agendar-feed.csv pacote/feed.csv
           (cd pacote && zip -qr ../posts-do-dia.zip .)
